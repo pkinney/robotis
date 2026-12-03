@@ -3,6 +3,74 @@ defmodule RobotisTest do
 
   doctest Robotis
 
+  test "should return an error from start_link when the port can't be opened" do
+    Process.flag(:trap_exit, true)
+
+    assert {:error, :enoent} =
+             Robotis.start_link(
+               uart_port: "robotis_test_missing_port",
+               control_table: Robotis.ControlTable.XL330
+             )
+  end
+
+  test "should start without linking to the caller" do
+    Replay.replay_uart([])
+    Mimic.stub(Circuits.UART, :stop, fn _ -> :ok end)
+
+    {:ok, pid} = Robotis.start(uart_port: "mock", control_table: Robotis.ControlTable.XL330)
+
+    {:links, links} = Process.info(self(), :links)
+    refute pid in links
+    :ok = GenServer.stop(pid)
+  end
+
+  test "should return an error from start when the port can't be opened" do
+    assert {:error, :enoent} =
+             Robotis.start(
+               uart_port: "robotis_test_missing_port",
+               control_table: Robotis.ControlTable.XL330
+             )
+  end
+
+  test "should exit when a call isn't answered within the given timeout" do
+    Replay.replay_uart([])
+
+    pid =
+      start_supervised!({Robotis, uart_port: "mock", control_table: Robotis.ControlTable.XL330})
+
+    :ok = :sys.suspend(pid)
+
+    calls = [
+      fn -> Robotis.ping(pid, 1, 0) end,
+      fn -> Robotis.read(pid, 1, :present_position, 0) end,
+      fn -> Robotis.read_raw(pid, 1, :present_position, 0) end,
+      fn -> Robotis.write(pid, 1, :torque_enable, false, true, 0) end,
+      fn -> Robotis.write_raw(pid, 1, :torque_enable, 0, true, 0) end,
+      fn -> Robotis.fast_sync_read(pid, [1, 2], :present_position, 0) end
+    ]
+
+    for call <- calls do
+      assert {:timeout, {GenServer, :call, _}} = catch_exit(call.())
+    end
+  end
+
+  test "should stop the UART when stopped" do
+    Replay.replay_uart([])
+    test = self()
+
+    Mimic.expect(Circuits.UART, :stop, fn uart ->
+      send(test, {:uart_stopped, uart})
+      :ok
+    end)
+
+    {:ok, pid} = Robotis.start_link(uart_port: "mock", control_table: Robotis.ControlTable.XL330)
+
+    %{connect: %{uart: uart}} = :sys.get_state(pid)
+    :ok = GenServer.stop(pid)
+
+    assert_received {:uart_stopped, ^uart}
+  end
+
   test "pings a device" do
     replay =
       Replay.replay_uart([

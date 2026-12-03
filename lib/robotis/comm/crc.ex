@@ -12,8 +12,7 @@ defmodule Robotis.Comm.CRC do
 
   @spec validate_crc(binary()) :: {:ok, binary()} | {:error, :invalid_crc}
   def validate_crc(packet) do
-    body_size = byte_size(packet) - 2
-    <<body::binary-size(body_size), crc::little-16>> = packet
+    {body, <<crc::little-16>>} = :erlang.split_binary(packet, byte_size(packet) - 2)
 
     if crc == crc(body) do
       {:ok, body}

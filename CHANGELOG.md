@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `start/1` - Start a `Robotis` process without linking it to the caller
+- Optional `timeout` argument for `ping/3`, `read/4`, `read_raw/4`, `fast_sync_read/4`, and `write/6` and `write_raw/6` when awaiting status (defaults to 5000ms, as before)
+
+### Fixed
+
+- `start_link/1` returns `{:error, reason}` when the serial port can't be opened, instead of crashing with a `MatchError` in `init/1`
+- Stopping a `Robotis` process (e.g. with `GenServer.stop/1`) now stops its `Circuits.UART` process too, closing the serial port so it can be opened again
+
 ## [0.2.0] - 2025-12-24
 
 ### Added

@@ -1,6 +1,5 @@
 defmodule Robotis.Ping do
   @moduledoc false
-  require Logger
   alias Robotis.{Comm, Utils}
 
   @type ping_response() :: %{
