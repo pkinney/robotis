@@ -9,15 +9,15 @@ Driver for interfacing with Robotis Dynamixel servos.
 This is a work in progress and currently supports XL320, XL330, and XM430 series servos. It only speaks Dynamixel protocol v2.
 
 While it is possible to support GPIO-based switching for converting UART to the half-duplex signal required by Dynamixel, this library works best
-speaking UART over USB to another device that can do that conversion (such as and [OpenR150](https://www.robotis.us/openrb-150-starter-kit/) running
-the `usb_to_dynamixel` sketch.
+speaking UART over USB to another device that can do that conversion (such as an [OpenRB-150](https://www.robotis.us/openrb-150-starter-kit/) running
+the `usb_to_dynamixel` sketch).
 
 ## Installation
 
 ```elixir
 def deps do
   [
-    {:robotis, "~> 0.2.0"}
+    {:robotis, "~> 0.3.0"}
   ]
 end
 ```
@@ -49,12 +49,9 @@ Currently, the library contains the following control tables:
 
 You can also define your own control tables by creating a module that implements the `Robotis.ControlTable` behaviour and defines the necessary registers.
 
-````elixir
-
-
 ## Write or Write-and-Wait
 
-The `Robotis.write/5` function can work in either a write or write-and-wait manner:
+The `Robotis.write/6` function can work in either a write or write-and-wait manner:
 
 ```elixir
 # The default, this will send the command to the servo and not wait for a
@@ -64,8 +61,7 @@ The `Robotis.write/5` function can work in either a write or write-and-wait mann
 # This will send the command and wait for a status packet from the servo. This
 # will block until that status packet is received or a timeout occurs
 :ok = Robotis.write(pid, 1, :goal_position, 180, true)
-
-````
+```
 
 It's important to consider the setting of `:status_return_level` when deciding which to use. In the case that `:status_return_level` is set
 to `:all`, the servo will respond with a status message after the write. If the Robotis.write call is not expecting this and another command
