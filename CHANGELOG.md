@@ -7,15 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
 - `start/1` - Start a `Robotis` process without linking it to the caller
 - Optional `timeout` argument for `ping/3`, `read/4`, `read_raw/4`, `fast_sync_read/4`, and `write/6` and `write_raw/6` when awaiting status (defaults to 5000ms, as before)
 
+### Changed
+
+- Requires Elixir 1.18 or later (previously 1.14)
+- CI now tests on Elixir 1.18/OTP 27, Elixir 1.19/OTP 28, and Elixir 1.20/OTP 29
+
 ### Fixed
 
 - `start_link/1` returns `{:error, reason}` when the serial port can't be opened, instead of crashing with a `MatchError` in `init/1`
 - Stopping a `Robotis` process (e.g. with `GenServer.stop/1`) now stops its `Circuits.UART` process too, closing the serial port so it can be opened again
+- Compiler warnings on newer Elixir versions
 
 ## [0.2.0] - 2025-12-24
 

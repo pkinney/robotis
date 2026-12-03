@@ -4,9 +4,9 @@ defmodule Robotis.MixProject do
   def project do
     [
       app: :robotis,
-      version: "0.2.0",
+      version: "0.3.0",
       description: description(),
-      elixir: "~> 1.14",
+      elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       package: package(),
@@ -26,7 +26,7 @@ defmodule Robotis.MixProject do
     [
       {:circuits_uart, "~> 1.0"},
       {:cerlc, "~> 0.2"},
-      {:mimic, "~> 1.7.4", only: :test},
+      {:mimic, "~> 1.7", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:stream_data, "~> 1.0", only: [:dev, :test]},
